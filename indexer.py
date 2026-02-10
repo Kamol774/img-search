@@ -12,6 +12,9 @@ def main():
     client = weaviate.connect_to_local()
 
     try:
+        if client.collections.exists("Images"):
+            client.collections.delete("Images")
+            
         client.collections.create(
             name="Images",
             properties=[
