@@ -1,7 +1,8 @@
 import weaviate
-from weaviate.classes.config import Property
+from weaviate.classes.config import DataType, Property
+from weaviate.collections.classes.config import Configure
 import os   
-
+import base64
 
 def encode_image(image_path):
     with open(image_path, "rb") as file:
@@ -20,11 +21,11 @@ def main():
             properties=[
                 Property(
                     name="filename",
-                    data_type=weaviate.DataType.TEXT,
+                    data_type=DataType.TEXT,
                 ),
                 Property(
                     name="image",
-                    data_type=weaviate.DataType.BLOB,
+                    data_type=DataType.BLOB,
                 ),
              ],
              vector_config=Configure.Vectors.img2vec_neural(image_fields=["image"]),
@@ -32,11 +33,11 @@ def main():
 
         image_collection = client.collections.get("Images")
 
-        image_folder = "./images-to-index"
+        image_folder = "./images_to_index"
         for filename in os.listdir(image_folder):
             image_path = os.path.join(image_folder, filename)
             image_collection.data.insert(
-                {"filename": filename, "image": encode_imageimage_path}
+                {"filename": filename, "image": encode_image(image_path)}
             )
 
         print(
@@ -46,3 +47,7 @@ def main():
 
     finally:
         client.close()
+
+
+if __name__ == "__main__":
+    main()
