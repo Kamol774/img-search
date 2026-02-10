@@ -13,13 +13,14 @@ def main():
         image_collection = client.collections.get("Images")
         response = image_collection.query.near_image(
             near_image=encode_image(query_image_path),
-            limit=1,
+            limit=2,
             return_properties=["filename"],
+            return_metadata=["distance", "certainty"],
         )
 
         print("\nMost similar image:")
-        most_similar_image = response.objects[0]
-        print(f"     - {most_similar_image.properties['filename']} is the most similar")
+        for obj in response.objects:
+            print(f"   {obj.properties['filename']} (distance: {obj.metadata.distance}  certainty: {obj.metadata.certainty})")
 
     finally:
         client.close()
